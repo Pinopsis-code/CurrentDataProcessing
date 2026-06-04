@@ -1,11 +1,9 @@
 using CurrentDataProcessing.Commands;
 using CurrentDataProcessing.Models;
-using Microsoft.Win32;
 using NWaves.Signals;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 
@@ -25,8 +23,10 @@ namespace CurrentDataProcessing.ViewModels
             AmplitudeDriftPlotCommand = new DelegateCommand(CreateAmplitudeDriftPlot);
             AdjacentAmplitudeDiffPlotCommand = new DelegateCommand(CreateAdjacentAmplitudeDiffPlot);
             AmplitudeDiffStatsPlotCommand = new DelegateCommand(CreateAmplitudeDiffStatsPlot);
+            ExportPlotCommand = new DelegateCommand<string>(ExportPlot);
             MainPlot = new MainPlotViewModel(FileLoader.CurrentDataset);
             SidePlot = new SidePlotViewModel();
+            _photoExporter = new PhotoExportModel();
         }
 
         public ICommand SelectFileCommand { get; private set; }
@@ -37,12 +37,29 @@ namespace CurrentDataProcessing.ViewModels
         public ICommand AmplitudeDriftPlotCommand { get; private set; }
         public ICommand AdjacentAmplitudeDiffPlotCommand { get; private set; }
         public ICommand AmplitudeDiffStatsPlotCommand { get; private set; }
+        public ICommand ExportPlotCommand { get; private set; }
 
         private FileLoadModel FileLoader { get; }
 
         public MainPlotViewModel MainPlot { get; }
         
         public SidePlotViewModel SidePlot { get; }
+
+        private readonly PhotoExportModel _photoExporter;
+
+        private double _plotViewWidth = 600;
+        public double PlotViewWidth
+        {
+            get => _plotViewWidth;
+            set => SetField(ref _plotViewWidth, value);
+        }
+
+        private double _plotViewHeight = 400;
+        public double PlotViewHeight
+        {
+            get => _plotViewHeight;
+            set => SetField(ref _plotViewHeight, value);
+        }
         
         
         //UI显示的数值声明
@@ -143,16 +160,8 @@ namespace CurrentDataProcessing.ViewModels
 
         private void SelectFile()
         {
-            var openFileDialog = new OpenFileDialog
-            {
-                Title = "选择文件",
-                InitialDirectory = Environment.CurrentDirectory,
-                Filter = "txt file (*.txt)|*.txt|All files (*.*)|*.*"
-            };
+            if (!FileLoader.SelectFile()) return;
 
-            var result = openFileDialog.ShowDialog();
-            if (result != true) return;
-            FileLoader.LoadFile(openFileDialog.FileName);
             if (FileLoader.CurrentDataset.SampleCount > 0)
             {
                 MainPlot.SetDefaultRange();
@@ -170,7 +179,10 @@ namespace CurrentDataProcessing.ViewModels
             FileRecordEndTime = FileRecordTime.AddSeconds(FileRecordDuration);
         }
 
-
+        private void ExportPlot(string format)
+        {
+            _photoExporter.Export(MainPlot?.PlotModel, PlotViewWidth, PlotViewHeight, format);
+        }
 
         public event PropertyChangedEventHandler PropertyChanged;
 

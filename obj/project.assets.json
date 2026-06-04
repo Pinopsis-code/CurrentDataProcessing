@@ -890,26 +890,21 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\32574\\.nuget\\packages\\": {},
-    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
+    "C:\\Users\\32574\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "E:\\Projects\\C#\\CurrentDataProcessing\\CurrentDataProcessing\\CurrentDataProcessing.csproj",
+      "projectUniqueName": "D:\\Projects\\C#Projects\\CurrentDataProcesisng\\CurrentDataProcessing.csproj",
       "projectName": "CurrentDataProcessing",
-      "projectPath": "E:\\Projects\\C#\\CurrentDataProcessing\\CurrentDataProcessing\\CurrentDataProcessing.csproj",
+      "projectPath": "D:\\Projects\\C#Projects\\CurrentDataProcesisng\\CurrentDataProcessing.csproj",
       "packagesPath": "C:\\Users\\32574\\.nuget\\packages\\",
-      "outputPath": "E:\\Projects\\C#\\CurrentDataProcessing\\CurrentDataProcessing\\obj\\",
+      "outputPath": "D:\\Projects\\C#Projects\\CurrentDataProcesisng\\obj\\",
       "projectStyle": "PackageReference",
       "skipContentFileWrite": true,
       "UsingMicrosoftNETSdk": false,
-      "fallbackFolders": [
-        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-      ],
       "configFilePaths": [
         "C:\\Users\\32574\\AppData\\Roaming\\NuGet\\NuGet.Config",
-        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
@@ -921,7 +916,6 @@
       },
       "frameworks": {
         "net48": {
-          "framework": "net48",
           "projectReferences": {}
         }
       },
@@ -933,7 +927,6 @@
     },
     "frameworks": {
       "net48": {
-        "framework": "net48",
         "dependencies": {
           "NWaves": {
             "target": "Package",

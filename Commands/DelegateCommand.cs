@@ -29,4 +29,24 @@ namespace CurrentDataProcessing.Commands
             _execute();
         }
     }
+
+    public sealed class DelegateCommand<T> : ICommand
+    {
+        private readonly Action<T> _execute;
+
+        public DelegateCommand(Action<T> execute)
+        {
+            _execute = execute ?? throw new ArgumentNullException(nameof(execute));
+        }
+
+        public event EventHandler CanExecuteChanged;
+
+        public bool CanExecute(object parameter) => true;
+
+        public void Execute(object parameter)
+        {
+            if (parameter is T typedParam)
+                _execute(typedParam);
+        }
+    }
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using NWaves.Transforms;
 
@@ -191,6 +192,16 @@ namespace CurrentDataProcessing.Utils
             }
         
             return result;
+        }
+
+        /// <summary>
+        /// 确保文件夹存在，不存在则创建，返回文件夹路径。
+        /// </summary>
+        public static string EnsureFolder(string path)
+        {
+            if (!Directory.Exists(path))
+                Directory.CreateDirectory(path);
+            return path;
         }
     }
 }

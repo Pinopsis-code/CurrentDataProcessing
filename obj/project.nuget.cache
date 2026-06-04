@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "eqlU6qH4/1U=",
+  "dgSpecHash": "70cKqjAudvk=",
   "success": true,
-  "projectFilePath": "E:\\Projects\\C#\\CurrentDataProcessing\\CurrentDataProcessing\\CurrentDataProcessing.csproj",
+  "projectFilePath": "D:\\Projects\\C#Projects\\CurrentDataProcesisng\\CurrentDataProcessing.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\32574\\.nuget\\packages\\microsoft.netframework.referenceassemblies\\1.0.2\\microsoft.netframework.referenceassemblies.1.0.2.nupkg.sha512",
     "C:\\Users\\32574\\.nuget\\packages\\microsoft.netframework.referenceassemblies.net48\\1.0.2\\microsoft.netframework.referenceassemblies.net48.1.0.2.nupkg.sha512",

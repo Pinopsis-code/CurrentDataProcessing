@@ -62,28 +62,23 @@
     <Compile Include="Utils\NormalUtils.cs" />
     <Compile Include="ViewModels\CurrentDataProcessingViewModel.cs" />
     <Compile Include="ViewModels\MainPlotViewModel.cs" />
-    <Compile Include="ViewModels\MainViewModel.cs" />
+
     <Compile Include="ViewModels\SidePlotViewModel.cs" />
     <Page Include="MainCurrentDataProcessing.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="MainWindow.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
+
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="MainWindow.xaml.cs">
-      <DependentUpon>MainWindow.xaml</DependentUpon>
-      <SubType>Code</SubType>
-    </Compile>
+
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Models\CurrentDataModels.cs" />
     <Compile Include="Models\FileLoadModel.cs" />
+    <Compile Include="Models\PhotoExportModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs">
       <SubType>Code</SubType>
     </Compile>

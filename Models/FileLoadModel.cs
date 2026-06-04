@@ -1,3 +1,5 @@
+using CurrentDataProcessing.Utils;
+using Microsoft.Win32;
 using System;
 using System.Globalization;
 using System.IO;
@@ -17,6 +19,32 @@ namespace CurrentDataProcessing.Models
             RegexOptions.Compiled);
 
         public CurrentDataset CurrentDataset { get; } = new CurrentDataset(new CurrentDataFileInfo());
+
+        private string _dataFolderPath;
+
+        public FileLoadModel()
+        {
+            var baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            _dataFolderPath = NormalUtils.EnsureFolder(Path.Combine(baseDir, "data"));
+        }
+
+        /// <summary>
+        /// 弹出文件选择对话框并加载数据，返回是否成功。
+        /// </summary>
+        public bool SelectFile()
+        {
+            var dialog = new OpenFileDialog
+            {
+                Title = "选择文件",
+                InitialDirectory = _dataFolderPath,
+                Filter = "txt file (*.txt)|*.txt|All files (*.*)|*.*"
+            };
+
+            if (dialog.ShowDialog() != true) return false;
+            _dataFolderPath = Path.GetDirectoryName(dialog.FileName);
+            LoadFile(dialog.FileName);
+            return true;
+        }
 
         public void LoadFile(string filePath)
         {

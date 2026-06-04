@@ -6,7 +6,8 @@
         xmlns:viewModels="clr-namespace:CurrentDataProcessing.ViewModels"
         xmlns:oxy="http://oxyplot.org/wpf"
         mc:Ignorable="d"
-        Title="MainCurrentDataProcessing" Height="900" Width="1500">
+        Title="MCSEM 数据分析工具" Height="900" Width="1500"
+        WindowStyle="SingleBorderWindow">
     <Window.DataContext>
         <viewModels:CurrentDataProcessingViewModel />
     </Window.DataContext>
@@ -97,6 +98,20 @@
 
         <Grid Grid.Row="1">
             <oxy:PlotView x:Name="PlotView" Model="{Binding MainPlot.PlotModel}" Margin="0,35,0,-30" />
+            <Button Content="导出"
+                    Width="24"
+                    Height="24"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="0,41,68,0"
+                    Click="ExportButton_Click">
+                <Button.ContextMenu>
+                    <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                        <MenuItem Header="PNG" Command="{Binding ExportPlotCommand}" CommandParameter="PNG" />
+                        <MenuItem Header="SVG" Command="{Binding ExportPlotCommand}" CommandParameter="SVG" />
+                    </ContextMenu>
+                </Button.ContextMenu>
+            </Button>
             <Button Content="↻"
                     Width="24"
                     Height="24"
