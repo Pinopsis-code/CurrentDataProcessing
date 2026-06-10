@@ -4,125 +4,33 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:viewModels="clr-namespace:CurrentDataProcessing.ViewModels"
-        xmlns:oxy="http://oxyplot.org/wpf"
+        xmlns:test="clr-namespace:CurrentDataProcessing.Views.Test"
+        xmlns:home="clr-namespace:CurrentDataProcessing.Views.Home"
+        xmlns:settings="clr-namespace:CurrentDataProcessing.Views.Settings"
+        xmlns:analysis="clr-namespace:CurrentDataProcessing.Views.Analysis"
         mc:Ignorable="d"
         Title="MCSEM 数据分析工具" Height="900" Width="1500"
         WindowStyle="SingleBorderWindow">
     <Window.DataContext>
         <viewModels:CurrentDataProcessingViewModel />
     </Window.DataContext>
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-        <Button Content="选择文件"
-            Command="{Binding SelectFileCommand}" 
-            Margin="40,10,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Width="100" Height="30" />
-        <TextBlock Text="通道："
-            Margin="158,17,0,0"  HorizontalAlignment="Left" VerticalAlignment="Top" Width="40" Height="15"
-            TextWrapping="Wrap"/>
-
-        <ComboBox 
-            ItemsSource="{Binding MainPlot.AllChannels}" 
-            SelectedItem="{Binding MainPlot.SelectedChannel}"
-            Margin="194,10,0,0"  HorizontalAlignment="Left" VerticalAlignment="Top"  Width="100"  Height="30" 
-            VerticalContentAlignment="Center"/>
-
-        <Button Content="幅频图"
-            Command="{Binding FrequencyPlotCommand}" 
-            Margin="301,10,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"  Height="30" Width="100" />
-        <TextBlock Text="降采样因数：" 
-            HorizontalAlignment="Left" Margin="406,17,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="72"/>
-        <TextBox x:Name ="DecimateFactor"  
-            Text="{Binding SidePlot.DecimateFactor}" 
-            HorizontalAlignment="Left" Margin="473,16,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="25"/>
-
-        <Button Content="频率稳定度"
-            Command="{Binding FrequencyStabilityPlotCommand}" 
-            Margin="511,10,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Width="100" Height="30" />
-        <TextBlock Text="分析频率：      Hz"
-            HorizontalAlignment="Left" Margin="617,17,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="99"/>
-        <TextBox x:Name ="AnalysisFrequencyText" 
-            Text="{Binding SidePlot.AnalysisFrequencyText}" 
-            HorizontalAlignment="Left" Margin="671,16,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="25"/>
-
-
-        <Button Content="时域频率图"
-            Command="{Binding TimeFrequencyPlotCommand}" 
-            Margin="730,10,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Width="100" Height="30" />
-
-        <Button Content="幅频漂移图"
-            Command="{Binding AmplitudeDriftPlotCommand}" 
-            Margin="840,10,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Width="100" Height="30" />
-        <TextBlock Text="信号周期：      s"
-            HorizontalAlignment="Left" Margin="946,17,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="99"/>
-        <TextBox x:Name ="SignalPeriodText"
-            Text="{Binding SidePlot.SignalPeriodText}"
-            HorizontalAlignment="Left" Margin="1000,16,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="30"/>
-
-        <Button Content="相邻幅频差值图"
-            Command="{Binding AdjacentAmplitudeDiffPlotCommand}" 
-            Margin="1040,10,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Width="100" Height="30" />
-
-        <Button Content="幅频差值统计图"
-            Command="{Binding AmplitudeDiffStatsPlotCommand}" 
-            Margin="1150,10,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Width="100" Height="30" />
-
-        <TextBlock 
-            HorizontalAlignment="Right" TextWrapping="Wrap" VerticalAlignment="Top" Height="51" Width="147" Margin="0,6,10,0" Grid.RowSpan="2">
-            <TextBlock.Text>
-                <MultiBinding StringFormat="文件记录时间：
-                              {0:yyyy-MM-dd HH:mm:ss} 至
-                              {1:yyyy-MM-dd HH:mm:ss}">
-                    <Binding Path="FileRecordTime"/>
-                    <Binding Path="FileRecordEndTime"/>
-                </MultiBinding>
-            </TextBlock.Text>
-        </TextBlock>
-        <TextBlock 
-            HorizontalAlignment="Right" TextWrapping="Wrap" VerticalAlignment="Top" Height="63" Width="110" Margin="0,6,160,0" Grid.RowSpan="2">
-            <TextBlock.Text>
-                <MultiBinding StringFormat="数据信息：
-                              采样率：{0}Hz
-                              时间间隔：{1}s
-                              数据长度：{2}">
-                    <Binding Path="SampleRate"/>
-                    <Binding Path="FileRecordDuration"/>
-                    <Binding Path="FileDataLength"/>
-                </MultiBinding>
-            </TextBlock.Text>
-        </TextBlock>
-        <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="45,7,0,9" HorizontalAlignment="Left"/>
-
-        <Grid Grid.Row="1">
-            <oxy:PlotView x:Name="PlotView" Model="{Binding MainPlot.PlotModel}" Margin="0,35,0,-30" />
-            <Button Content="导出"
-                    Width="24"
-                    Height="24"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Top"
-                    Margin="0,41,68,0"
-                    Click="ExportButton_Click">
-                <Button.ContextMenu>
-                    <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
-                        <MenuItem Header="PNG" Command="{Binding ExportPlotCommand}" CommandParameter="PNG" />
-                        <MenuItem Header="SVG" Command="{Binding ExportPlotCommand}" CommandParameter="SVG" />
-                    </ContextMenu>
-                </Button.ContextMenu>
-            </Button>
-            <Button Content="↻"
-                    Width="24"
-                    Height="24"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Top"
-                    Margin="0,41,39,0"
-                    Command="{Binding ResetToDefaultCommand}" />
-        </Grid>
-        <oxy:PlotView x:Name="FrequencyPlotView" Model="{Binding SidePlot.PlotModel}" Margin="0,65,0,0" Grid.Row="2" />
-
-
-
-    </Grid>
+    <!-- 一级菜单 -->
+    <TabControl>
+        <!-- 一级菜单：主页面 -->
+        <TabItem Header="主页面">
+            <home:HomeTabContent />
+        </TabItem>
+        <!-- 一级菜单：测试 -->
+        <TabItem Header="测试">
+            <test:TestTabContent />
+        </TabItem>
+        <!-- 一级菜单：频率分析 -->
+        <TabItem Header="频率分析">
+            <analysis:AnalysisTabContent />
+        </TabItem>
+        <!-- 一级菜单：设置 -->
+        <TabItem Header="设置">
+            <settings:SettingsTabContent />
+        </TabItem>
+    </TabControl>
 </Window>

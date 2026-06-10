@@ -1,0 +1,66 @@
+<UserControl x:Class="CurrentDataProcessing.Views.Analysis.AnalysisTabContent"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CurrentDataProcessing.Views.Analysis">
+    <UserControl.Resources>
+        <!-- 6 个二级内容模板 -->
+        <!-- 注意：ContentControl.Content 是 ListBoxItem，会覆盖 DataContext -->
+        <DataTemplate x:Key="AmplitudeFrequencyTemplate">
+            <local:AmplitudeFrequencyContent 
+                DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+        </DataTemplate>
+        <DataTemplate x:Key="TimeDomainAmplitudeFrequencyTemplate">
+            <local:TimeDomainAmplitudeFrequencyContent 
+                DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+        </DataTemplate>
+        <DataTemplate x:Key="FrequencyStabilityTemplate">
+            <local:FrequencyStabilityContent 
+                DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+        </DataTemplate>
+        <DataTemplate x:Key="SingleFrequencyTimeDomainTemplate">
+            <local:SingleFrequencyTimeDomainContent 
+                DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+        </DataTemplate>
+        <DataTemplate x:Key="SingleFrequencyTimeDomainRateTemplate">
+            <local:SingleFrequencyTimeDomainRateContent 
+                DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+        </DataTemplate>
+        <DataTemplate x:Key="SingleFrequencyTimeDomainStatsTemplate">
+            <local:SingleFrequencyTimeDomainStatsContent 
+                DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+        </DataTemplate>
+
+        <!-- 模板选择器：按索引分发 -->
+        <local:AnalysisSubMenuTemplateSelector x:Key="AnalysisSubMenuSelector"
+                                               Template0="{StaticResource AmplitudeFrequencyTemplate}"
+                                               Template1="{StaticResource TimeDomainAmplitudeFrequencyTemplate}"
+                                               Template2="{StaticResource FrequencyStabilityTemplate}"
+                                               Template3="{StaticResource SingleFrequencyTimeDomainTemplate}"
+                                               Template4="{StaticResource SingleFrequencyTimeDomainRateTemplate}"
+                                               Template5="{StaticResource SingleFrequencyTimeDomainStatsTemplate}" />
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="140" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- 二级菜单 -->
+        <ListBox x:Name="SubMenuListBox" Grid.Column="0"
+                 SelectedIndex="0"
+                 Background="#F0F0F0" BorderThickness="0,0,1,0" BorderBrush="#CCC">
+            <ListBoxItem Content="1.幅频分析" Padding="10,8" />
+            <ListBoxItem Content="2.时域幅频分析" Padding="10,8" />
+            <ListBoxItem Content="3.频率稳定性" Padding="10,8" />
+            <ListBoxItem Content="4.单频时域分析" Padding="10,8" />
+            <ListBoxItem Content="5.单频时域变化率分析" Padding="10,8" />
+            <ListBoxItem Content="6.单频时域变化统计分析" Padding="10,8" />
+        </ListBox>
+
+        <!-- 内容区域 -->
+        <ContentControl Grid.Column="1"
+                        Content="{Binding ElementName=SubMenuListBox, Path=SelectedItem}"
+                        ContentTemplateSelector="{StaticResource AnalysisSubMenuSelector}" />
+    </Grid>
+</UserControl>

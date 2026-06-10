@@ -1,0 +1,43 @@
+<UserControl x:Class="CurrentDataProcessing.Views.Settings.SettingsTabContent"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CurrentDataProcessing.Views.Settings">
+    <UserControl.Resources>
+        <!-- 2 个二级内容模板 -->
+        <!-- 注意：ContentControl.Content 是 ListBoxItem，会覆盖 DataContext。
+             必须显式将子控件的 DataContext 绑定回 UserControl 的 DataContext -->
+        <DataTemplate x:Key="DataTemplate">
+            <local:DataContent 
+                DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+        </DataTemplate>
+        <DataTemplate x:Key="AppTemplate">
+            <local:AppContent 
+                DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+        </DataTemplate>
+
+        <!-- 模板选择器：按索引分发 -->
+        <local:SettingsSubMenuTemplateSelector x:Key="SettingsSubMenuSelector"
+                                               Template0="{StaticResource DataTemplate}"
+                                               Template1="{StaticResource AppTemplate}" />
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="120" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- 二级菜单 -->
+        <ListBox x:Name="SubMenuListBox" Grid.Column="0"
+                 SelectedIndex="0"
+                 Background="#F0F0F0" BorderThickness="0,0,1,0" BorderBrush="#CCC">
+            <ListBoxItem Content="数据" Padding="10,8" />
+            <ListBoxItem Content="应用" Padding="10,8" />
+        </ListBox>
+
+        <!-- 内容区域：通过 SettingsSubMenuTemplateSelector 按索引分发 -->
+        <ContentControl Grid.Column="1"
+                        Content="{Binding ElementName=SubMenuListBox, Path=SelectedItem}"
+                        ContentTemplateSelector="{StaticResource SettingsSubMenuSelector}" />
+    </Grid>
+</UserControl>
