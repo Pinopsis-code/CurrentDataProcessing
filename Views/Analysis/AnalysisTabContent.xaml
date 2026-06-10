@@ -1,0 +1,41 @@
+<UserControl x:Class="CurrentDataProcessing.Views.Analysis.AnalysisTabContent"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CurrentDataProcessing.Views.Analysis"
+             xmlns:vm="clr-namespace:CurrentDataProcessing.ViewModels.Analysis">
+    <UserControl.Resources>
+        <DataTemplate DataType="{x:Type vm:AmplitudeFrequencyViewModel}">
+            <local:AmplitudeFrequencyContent />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TimeDomainAmplitudeFrequencyViewModel}">
+            <local:TimeDomainAmplitudeFrequencyContent />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:FrequencyStabilityViewModel}">
+            <local:FrequencyStabilityContent />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SingleFrequencyTimeDomainViewModel}">
+            <local:SingleFrequencyTimeDomainContent />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SingleFrequencyTimeDomainRateViewModel}">
+            <local:SingleFrequencyTimeDomainRateContent />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SingleFrequencyTimeDomainStatsViewModel}">
+            <local:SingleFrequencyTimeDomainStatsContent />
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="140" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <ListBox Grid.Column="0"
+                 ItemsSource="{Binding SubItems}"
+                 SelectedItem="{Binding SelectedSubItem}"
+                 DisplayMemberPath="DisplayName"
+                 Background="#F0F0F0" BorderThickness="0,0,1,0" BorderBrush="#CCC" />
+
+        <ContentControl Grid.Column="1" Content="{Binding SelectedSubItem}" />
+    </Grid>
+</UserControl>

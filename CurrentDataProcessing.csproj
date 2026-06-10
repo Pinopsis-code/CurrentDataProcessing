@@ -60,15 +60,157 @@
       <DependentUpon>MainCurrentDataProcessing.xaml</DependentUpon>
     </Compile>
     <Compile Include="Utils\NormalUtils.cs" />
+    <Compile Include="ViewModels\ViewModelBase.cs" />
     <Compile Include="ViewModels\CurrentDataProcessingViewModel.cs" />
     <Compile Include="ViewModels\MainPlotViewModel.cs" />
-
     <Compile Include="ViewModels\SidePlotViewModel.cs" />
+    <Compile Include="ViewModels\Home\HomeTabViewModel.cs" />
+    <Compile Include="ViewModels\Home\DataInfoViewModel.cs" />
+    <Compile Include="ViewModels\Home\CurrentChannel1ViewModel.cs" />
+    <Compile Include="ViewModels\Home\CurrentChannel2ViewModel.cs" />
+    <Compile Include="ViewModels\Home\VoltageChannelViewModel.cs" />
+    <Compile Include="ViewModels\Home\ControlSignalViewModel.cs" />
+    <Compile Include="ViewModels\Analysis\AnalysisTabViewModel.cs" />
+    <Compile Include="ViewModels\Analysis\AmplitudeFrequencyViewModel.cs" />
+    <Compile Include="ViewModels\Analysis\TimeDomainAmplitudeFrequencyViewModel.cs" />
+    <Compile Include="ViewModels\Analysis\FrequencyStabilityViewModel.cs" />
+    <Compile Include="ViewModels\Analysis\SingleFrequencyTimeDomainViewModel.cs" />
+    <Compile Include="ViewModels\Analysis\SingleFrequencyTimeDomainRateViewModel.cs" />
+    <Compile Include="ViewModels\Analysis\SingleFrequencyTimeDomainStatsViewModel.cs" />
+    <Compile Include="ViewModels\Settings\SettingsTabViewModel.cs" />
+    <Compile Include="ViewModels\Settings\DataSettingsViewModel.cs" />
+    <Compile Include="ViewModels\Settings\AppSettingsViewModel.cs" />
     <Page Include="MainCurrentDataProcessing.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-
+    <Page Include="Views\Test\TestTabContent.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Test\TestTabContent.xaml.cs">
+      <DependentUpon>Views\Test\TestTabContent.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Test\TestSubMenuTemplateSelector.cs" />
+    <Page Include="Views\Test\UnsortedContentView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Test\UnsortedContentView.xaml.cs">
+      <DependentUpon>Views\Test\UnsortedContentView.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\Home\HomeTabContent.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Home\HomeTabContent.xaml.cs">
+      <DependentUpon>Views\Home\HomeTabContent.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\Home\DataInfoContent.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Home\DataInfoContent.xaml.cs">
+      <DependentUpon>Views\Home\DataInfoContent.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\Home\CurrentChannel1Content.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Home\CurrentChannel1Content.xaml.cs">
+      <DependentUpon>Views\Home\CurrentChannel1Content.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\Home\CurrentChannel2Content.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Home\CurrentChannel2Content.xaml.cs">
+      <DependentUpon>Views\Home\CurrentChannel2Content.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\Home\VoltageChannelContent.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Home\VoltageChannelContent.xaml.cs">
+      <DependentUpon>Views\Home\VoltageChannelContent.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\Home\ControlSignalContent.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Home\ControlSignalContent.xaml.cs">
+      <DependentUpon>Views\Home\ControlSignalContent.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\Settings\SettingsTabContent.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Settings\SettingsTabContent.xaml.cs">
+      <DependentUpon>Views\Settings\SettingsTabContent.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\Settings\DataContent.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Settings\DataContent.xaml.cs">
+      <DependentUpon>Views\Settings\DataContent.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\Settings\AppContent.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Settings\AppContent.xaml.cs">
+      <DependentUpon>Views\Settings\AppContent.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\Analysis\AnalysisTabContent.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Analysis\AnalysisTabContent.xaml.cs">
+      <DependentUpon>Views\Analysis\AnalysisTabContent.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\Analysis\AmplitudeFrequencyContent.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Analysis\AmplitudeFrequencyContent.xaml.cs">
+      <DependentUpon>Views\Analysis\AmplitudeFrequencyContent.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\Analysis\TimeDomainAmplitudeFrequencyContent.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Analysis\TimeDomainAmplitudeFrequencyContent.xaml.cs">
+      <DependentUpon>Views\Analysis\TimeDomainAmplitudeFrequencyContent.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\Analysis\FrequencyStabilityContent.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Analysis\FrequencyStabilityContent.xaml.cs">
+      <DependentUpon>Views\Analysis\FrequencyStabilityContent.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\Analysis\SingleFrequencyTimeDomainContent.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Analysis\SingleFrequencyTimeDomainContent.xaml.cs">
+      <DependentUpon>Views\Analysis\SingleFrequencyTimeDomainContent.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\Analysis\SingleFrequencyTimeDomainRateContent.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Analysis\SingleFrequencyTimeDomainRateContent.xaml.cs">
+      <DependentUpon>Views\Analysis\SingleFrequencyTimeDomainRateContent.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\Analysis\SingleFrequencyTimeDomainStatsContent.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Analysis\SingleFrequencyTimeDomainStatsContent.xaml.cs">
+      <DependentUpon>Views\Analysis\SingleFrequencyTimeDomainStatsContent.xaml</DependentUpon>
+    </Compile>
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>

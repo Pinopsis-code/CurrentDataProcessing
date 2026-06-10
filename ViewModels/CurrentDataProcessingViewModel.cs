@@ -1,15 +1,16 @@
 using CurrentDataProcessing.Commands;
 using CurrentDataProcessing.Models;
+using CurrentDataProcessing.ViewModels.Analysis;
+using CurrentDataProcessing.ViewModels.Home;
+using CurrentDataProcessing.ViewModels.Settings;
 using NWaves.Signals;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
 using System.Windows.Input;
 
 namespace CurrentDataProcessing.ViewModels
 {
-    public sealed class CurrentDataProcessingViewModel : INotifyPropertyChanged
+    public sealed class CurrentDataProcessingViewModel : ViewModelBase
     {
 
         public CurrentDataProcessingViewModel()
@@ -27,7 +28,15 @@ namespace CurrentDataProcessing.ViewModels
             MainPlot = new MainPlotViewModel(FileLoader.CurrentDataset);
             SidePlot = new SidePlotViewModel();
             _photoExporter = new PhotoExportModel();
+
+            HomeTab = new HomeTabViewModel(this);
+            AnalysisTab = new AnalysisTabViewModel(this);
+            SettingsTab = new SettingsTabViewModel(this);
         }
+
+        public HomeTabViewModel HomeTab { get; }
+        public AnalysisTabViewModel AnalysisTab { get; }
+        public SettingsTabViewModel SettingsTab { get; }
 
         public ICommand SelectFileCommand { get; private set; }
         public ICommand ResetToDefaultCommand { get; private set; }
@@ -182,20 +191,6 @@ namespace CurrentDataProcessing.ViewModels
         private void ExportPlot(string format)
         {
             _photoExporter.Export(MainPlot?.PlotModel, PlotViewWidth, PlotViewHeight, format);
-        }
-
-        public event PropertyChangedEventHandler PropertyChanged;
-
-        private void OnPropertyChanged([CallerMemberName] string propertyName = null)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
-
-        private void SetField<T>(ref T field, T value, [CallerMemberName] string propertyName = null)
-        {
-            if (EqualityComparer<T>.Default.Equals(field, value)) return;
-            field = value;
-            OnPropertyChanged(propertyName);
         }
     }
 }
