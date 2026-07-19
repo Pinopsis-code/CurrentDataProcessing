@@ -56,6 +56,8 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="Commands\DelegateCommand.cs" />
+    <Compile Include="Converters\BoolToVisibilityConverter.cs" />
+    <Compile Include="Converters\DoubleDisplayConverter.cs" />
     <Compile Include="MainCurrentDataProcessing.xaml.cs">
       <DependentUpon>MainCurrentDataProcessing.xaml</DependentUpon>
     </Compile>
@@ -140,6 +142,13 @@
     </Page>
     <Compile Include="Views\Home\ControlSignalContent.xaml.cs">
       <DependentUpon>Views\Home\ControlSignalContent.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\Home\NavigatorOverview.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Home\NavigatorOverview.xaml.cs">
+      <DependentUpon>Views\Home\NavigatorOverview.xaml</DependentUpon>
     </Compile>
     <Page Include="Views\Settings\SettingsTabContent.xaml">
       <Generator>MSBuild:Compile</Generator>

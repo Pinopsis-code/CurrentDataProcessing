@@ -9,15 +9,18 @@ namespace CurrentDataProcessing.ViewModels.Home
         public HomeTabViewModel(CurrentDataProcessingViewModel root)
         {
             _root = root;
+            DataInfo = new DataInfoViewModel(root);
             SubItems = new ObservableCollection<object>
             {
-                new DataInfoViewModel(root),
+                DataInfo,
                 new CurrentChannel1ViewModel(root),
                 new CurrentChannel2ViewModel(root),
                 new VoltageChannelViewModel(root),
                 new ControlSignalViewModel(root),
             };
         }
+
+        public DataInfoViewModel DataInfo { get; }
 
         public ObservableCollection<object> SubItems { get; }
 

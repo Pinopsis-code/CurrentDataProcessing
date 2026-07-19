@@ -1,7 +1,12 @@
 <UserControl x:Class="CurrentDataProcessing.Views.Home.VoltageChannelContent"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:oxy="http://oxyplot.org/wpf">
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:oxy="http://oxyplot.org/wpf"
+             xmlns:vm="clr-namespace:CurrentDataProcessing.ViewModels.Home"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:VoltageChannelViewModel}">
     <Grid Background="White">
         <!-- TODO: 将来此处显示 OxyPlot 缩略图 -->
         <!-- <oxy:PlotView Model="{Binding ...}" /> -->

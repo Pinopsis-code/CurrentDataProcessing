@@ -5,13 +5,13 @@ using CurrentDataProcessing.ViewModels.Home;
 using CurrentDataProcessing.ViewModels.Settings;
 using NWaves.Signals;
 using System;
-using System.Collections.Generic;
 using System.Windows.Input;
 
 namespace CurrentDataProcessing.ViewModels
 {
     public sealed class CurrentDataProcessingViewModel : ViewModelBase
     {
+        public event Action CurrentDatasetChanged;
 
         public CurrentDataProcessingViewModel()
         {
@@ -25,7 +25,10 @@ namespace CurrentDataProcessing.ViewModels
             AdjacentAmplitudeDiffPlotCommand = new DelegateCommand(CreateAdjacentAmplitudeDiffPlot);
             AmplitudeDiffStatsPlotCommand = new DelegateCommand(CreateAmplitudeDiffStatsPlot);
             ExportPlotCommand = new DelegateCommand<string>(ExportPlot);
+            
             MainPlot = new MainPlotViewModel(FileLoader.CurrentDataset);
+            CurrentDatasetChanged += MainPlot.SetDefaultRange;
+            
             SidePlot = new SidePlotViewModel();
             _photoExporter = new PhotoExportModel();
 
@@ -48,7 +51,9 @@ namespace CurrentDataProcessing.ViewModels
         public ICommand AmplitudeDiffStatsPlotCommand { get; private set; }
         public ICommand ExportPlotCommand { get; private set; }
 
-        private FileLoadModel FileLoader { get; }
+        internal FileLoadModel FileLoader { get; }
+
+        public CurrentDataset CurrentDataset => FileLoader.CurrentDataset;
 
         public MainPlotViewModel MainPlot { get; }
         
@@ -102,6 +107,45 @@ namespace CurrentDataProcessing.ViewModels
         {
             get => _fileDataLength;
             set => SetField(ref _fileDataLength, value);
+        }
+
+        private string _fileName;
+        public string FileName
+        {
+            get => _fileName;
+            set => SetField(ref _fileName, value);
+        }
+
+        private string _fileDirectory;
+        public string FileDirectory
+        {
+            get => _fileDirectory;
+            set => SetField(ref _fileDirectory, value);
+        }
+
+        private long _fileSize;
+        public long FileSize
+        {
+            get => _fileSize;
+            set
+            {
+                if (SetField(ref _fileSize, value))
+                    OnPropertyChanged(nameof(FileSizeText));
+            }
+        }
+
+        public string FileSizeText
+        {
+            get
+            {
+                if (FileSize < 1024)
+                    return $"{FileSize} B";
+                if (FileSize < 1024 * 1024)
+                    return $"{FileSize / 1024.0:F2} KB";
+                if (FileSize < 1024 * 1024 * 1024)
+                    return $"{FileSize / (1024.0 * 1024.0):F2} MB";
+                return $"{FileSize / (1024.0 * 1024.0 * 1024.0):F2} GB";
+            }
         }
 
         private DiscreteSignal GetSelectedData()
@@ -171,21 +215,38 @@ namespace CurrentDataProcessing.ViewModels
         {
             if (!FileLoader.SelectFile()) return;
 
-            if (FileLoader.CurrentDataset.SampleCount > 0)
-            {
-                MainPlot.SetDefaultRange();
-            }
-            else
-            {
-                MainPlot.UpdatePlot(0, 10, 0, 10);
-            }
+            RefreshAfterLoad();
+        }
 
+        /// <summary>
+        /// 在文件重新加载后刷新所有 UI 绑定（供 DataInfoViewModel 保存修正参数后调用）。
+        /// </summary>
+        public void RefreshAfterReload()
+        {
+            RefreshAfterLoad();
+        }
+
+        private void RefreshAfterLoad()
+        {
             var dataset = FileLoader.CurrentDataset;
             SampleRate = dataset.SampleRate;
             FileDataLength = dataset.SampleCount;
             FileRecordDuration = FileDataLength / SampleRate;
             FileRecordTime = dataset.Time;
             FileRecordEndTime = FileRecordTime.AddSeconds(FileRecordDuration);
+
+            // 文件信息
+            var filePath = FileLoader.LastFilePath;
+            if (!string.IsNullOrEmpty(filePath))
+            {
+                var fileInfo = new System.IO.FileInfo(filePath);
+                FileName = fileInfo.Name;
+                FileDirectory = fileInfo.DirectoryName;
+                FileSize = fileInfo.Length;
+            }
+
+            CurrentDatasetChanged?.Invoke();
+            HomeTab.DataInfo.Refresh();
         }
 
         private void ExportPlot(string format)

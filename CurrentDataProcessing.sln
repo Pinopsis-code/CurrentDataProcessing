@@ -1,8 +1,8 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.5.2.0
+# Visual Studio Version 18
+VisualStudioVersion = 18.6.11822.322 stable
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CurrentDataProcessing", "CurrentDataProcessing.csproj", "{89F5EEAF-E052-17BE-0EFE-F610F80762B0}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CurrentDataProcessing", "CurrentDataProcessing.csproj", "{A7AF5D34-1AB2-493D-AF8E-44D3F4170DBC}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -10,10 +10,10 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{89F5EEAF-E052-17BE-0EFE-F610F80762B0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{89F5EEAF-E052-17BE-0EFE-F610F80762B0}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{89F5EEAF-E052-17BE-0EFE-F610F80762B0}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{89F5EEAF-E052-17BE-0EFE-F610F80762B0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A7AF5D34-1AB2-493D-AF8E-44D3F4170DBC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A7AF5D34-1AB2-493D-AF8E-44D3F4170DBC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A7AF5D34-1AB2-493D-AF8E-44D3F4170DBC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A7AF5D34-1AB2-493D-AF8E-44D3F4170DBC}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

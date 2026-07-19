@@ -1,12 +1,57 @@
 <UserControl x:Class="CurrentDataProcessing.Views.Home.CurrentChannel1Content"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:oxy="http://oxyplot.org/wpf">
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:oxy="http://oxyplot.org/wpf"
+             xmlns:local="clr-namespace:CurrentDataProcessing.Views.Home"
+             xmlns:vm="clr-namespace:CurrentDataProcessing.ViewModels.Home"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:CurrentChannel1ViewModel}">
     <Grid Background="White">
-        <!-- TODO: 将来此处显示 OxyPlot 缩略图 -->
-        <!-- <oxy:PlotView Model="{Binding ...}" /> -->
-        <TextBlock Text="1号电流通道（待实现）"
-                   FontSize="16" Foreground="Gray"
-                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 主图 + 右上角按钮覆盖层 -->
+        <Grid>
+            <oxy:PlotView x:Name="MainPlotView"
+                          Model="{Binding PlotModel}" Margin="10,10,10,0" />
+
+            <!-- 右上角按钮 -->
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Margin="10,14,14,0">
+                <Button Content="↺" ToolTip="恢复默认范围"
+                        Command="{Binding ResetToDefaultCommand}"
+                        Width="28" Height="24" Margin="0,0,4,0"
+                        FontSize="14" FontWeight="Bold" />
+                <Button Content="导出为…" ToolTip="导出图片"
+                        Width="56" Height="24"
+                        FontSize="11"
+                        Click="ExportButton_Click">
+                    <Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="PNG 透明" Click="ExportPngTransparent_Click" />
+                            <MenuItem Header="PNG 白色" Click="ExportPngWhite_Click" />
+                            <Separator />
+                            <MenuItem Header="SVG 透明" Click="ExportSvgTransparent_Click" />
+                            <MenuItem Header="SVG 白色" Click="ExportSvgWhite_Click" />
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- 底部导航缩略条 -->
+        <local:NavigatorOverview x:Name="Navigator"
+                                 Grid.Row="1"
+                                 Height="60"
+                                 Margin="10,2,10,6"
+                                 NavigatorPlotModel="{Binding NavigatorPlotModel, Mode=OneWay}"
+                                 ViewMinFraction="{Binding NavigatorViewMinFraction, Mode=OneWay}"
+                                 ViewMaxFraction="{Binding NavigatorViewMaxFraction, Mode=OneWay}" />
     </Grid>
 </UserControl>

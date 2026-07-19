@@ -12,6 +12,7 @@
         xmlns:settings="clr-namespace:CurrentDataProcessing.Views.Settings"
         xmlns:analysis="clr-namespace:CurrentDataProcessing.Views.Analysis"
         mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:CurrentDataProcessingViewModel}"
         Title="MCSEM 数据分析工具" Height="900" Width="1500"
         WindowStyle="SingleBorderWindow">
     <Window.DataContext>

@@ -1,7 +1,12 @@
 <UserControl x:Class="CurrentDataProcessing.Views.Test.TestTabContent"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:CurrentDataProcessing.Views.Test">
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:CurrentDataProcessing.Views.Test"
+             xmlns:vm="clr-namespace:CurrentDataProcessing.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:CurrentDataProcessingViewModel}">
     <UserControl.Resources>
         <!-- 二级内容模板 -->
         <!-- 注意：ContentControl.Content 是 ListBoxItem，会覆盖 DataContext。
