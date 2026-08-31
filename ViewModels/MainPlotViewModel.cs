@@ -147,10 +147,14 @@ namespace CurrentDataProcessing.ViewModels
             timeAxis.AxisChanged += OnAxisChanged;
 
             var yRange = _defaultMaxY - _defaultMinY;
+            var title = (SelectedChannel == CurrentChannelType.CurrentA ||
+                         SelectedChannel == CurrentChannelType.CurrentB)
+                ? "电流(A)"
+                : "电压(V)";
             var valueAxis = new LinearAxis
             {
                 Position = AxisPosition.Left,
-                Title = "电流（A）",
+                Title = title,
                 MajorGridlineStyle = LineStyle.Solid,
                 MinorGridlineStyle = LineStyle.None,
                 MajorGridlineColor = OxyColor.FromArgb(30, 0, 0, 0),

@@ -14,6 +14,8 @@ namespace CurrentDataProcessing.Models
         {
             Time = time;
             SampleRate = sampleRate;
+            MaxCurrent = float.MinValue;
+            MinCurrent = float.MaxValue;
         }
 
         public CurrentDataset(CurrentDataFileInfo fileInfo)
@@ -34,6 +36,8 @@ namespace CurrentDataProcessing.Models
         public IReadOnlyList<long> Timeline => _timeline;
         
         public int SampleCount { get; private set; }
+        public float MaxCurrent { get; private set; }
+        public float MinCurrent { get; private set; }
 
         public void AddSample(long time, float channel1, float channel2, float channel3, float channel4)
         {
@@ -42,6 +46,8 @@ namespace CurrentDataProcessing.Models
             _channel2.Add(channel2);
             _channel3.Add(channel3);
             _channel4.Add(channel4);
+            if (MaxCurrent < channel1) MaxCurrent = channel1;
+            if (MinCurrent > channel1) MinCurrent = channel1;
             SampleCount++;
         }
 
@@ -52,6 +58,8 @@ namespace CurrentDataProcessing.Models
             _channel2.Clear();
             _channel3.Clear();
             _channel4.Clear();
+            MaxCurrent = float.MinValue;
+            MinCurrent = float.MaxValue;
             SampleCount = 0;
         }
 

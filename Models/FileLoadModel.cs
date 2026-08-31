@@ -112,7 +112,6 @@ namespace CurrentDataProcessing.Models
                         float channel3 = (float)((dataSampleBuffer[8] * 256 + dataSampleBuffer[9]) * 0.17436 - 359.7);
                         float channel4 = (float)(dataSampleBuffer[10] * 256 + dataSampleBuffer[11]) * 3 / 1023;
                         CurrentDataset.AddSample(time,channel1,channel2,channel3,channel4);
-                        
                     }
                 }
             }
