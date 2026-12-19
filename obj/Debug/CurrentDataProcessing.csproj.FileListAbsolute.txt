@@ -21,3 +21,5 @@ E:\Projects\C#\CurrentDataProcessing\CurrentDataProcessing\obj\Debug\CurrentData
 E:\Projects\C#\CurrentDataProcessing\CurrentDataProcessing\obj\Debug\CurrentD.FF0338E3.Up2Date
 E:\Projects\C#\CurrentDataProcessing\CurrentDataProcessing\obj\Debug\CurrentDataProcessing.exe
 E:\Projects\C#\CurrentDataProcessing\CurrentDataProcessing\obj\Debug\CurrentDataProcessing.pdb
+E:\Projects\C#\CurrentDataProcessing\CurrentDataProcessing\obj\Debug\FormulaSettingsWindow.baml
+E:\Projects\C#\CurrentDataProcessing\CurrentDataProcessing\obj\Debug\FormulaSettingsWindow.g.cs

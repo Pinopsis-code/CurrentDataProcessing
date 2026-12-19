@@ -24,6 +24,15 @@ namespace CurrentDataProcessing.ViewModels
         private double _currentMinY;
         private double _currentMaxY;
 
+        // OLE 日期（OADate）只支持 0100-01-01 ~ 9999-12-31，越界会让 ToOADate/FromOADate 抛异常
+        private static readonly DateTime MinOaDateTime = DateTime.FromOADate(-657434.0);
+        private static readonly DateTime MaxOaDateTime = DateTime.FromOADate(2958465.0);
+        private static readonly double MinOaDate = MinOaDateTime.ToOADate();
+        private static readonly double MaxOaDate = MaxOaDateTime.ToOADate();
+
+        // 文件尚未加载时时间戳为默认值，转换后上下限会重合，需要保留一个最小跨度
+        private const double MinTimeAxisRange = 1.0 / 86400.0;
+
         public MainPlotViewModel(CurrentDataset dataset)
         {
             CurrentDataset = dataset ?? throw new ArgumentNullException(nameof(dataset));
@@ -69,7 +78,10 @@ namespace CurrentDataProcessing.ViewModels
         }
         public DateTime GetStartDateTime()
         {
-            return DateTime.FromOADate(ConvertLongTimeToOaDate(CurrentDataset.Timeline[FirstPointIndex]));
+            var timeline = CurrentDataset.Timeline;
+            if (timeline.Count == 0) return CurrentDataset.Time;
+            var index = Math.Min(Math.Max(FirstPointIndex, 0), timeline.Count - 1);
+            return DateTime.FromOADate(ConvertLongTimeToOaDate(timeline[index]));
         }
 
         public void SetDefaultRange()
@@ -101,6 +113,10 @@ namespace CurrentDataProcessing.ViewModels
                 _defaultMaxY = 10;
             }
 
+            // 数据时间戳乱序或取值异常时保证坐标轴区间有效
+            if (!(_defaultMaxX > _defaultMinX)) _defaultMaxX = _defaultMinX + 1;
+            if (!(_defaultMaxY > _defaultMinY)) _defaultMaxY = _defaultMinY + 1;
+
             UpdatePlot(_defaultMinX, _defaultMaxX, _defaultMinY, _defaultMaxY);
         }
 
@@ -130,7 +146,11 @@ namespace CurrentDataProcessing.ViewModels
             var timeAxisMax = ConvertLongTimeToOaDate(maxX);
             var defaultAxisMin = ConvertLongTimeToOaDate(_defaultMinX);
             var defaultAxisMax = ConvertLongTimeToOaDate(_defaultMaxX);
+            if (!(defaultAxisMax > defaultAxisMin)) defaultAxisMax = defaultAxisMin + MinTimeAxisRange;
+            if (!(timeAxisMax > timeAxisMin)) timeAxisMax = timeAxisMin + MinTimeAxisRange;
             var timeRangeSize = defaultAxisMax - defaultAxisMin;
+            var absoluteMin = Math.Max(MinOaDate, defaultAxisMin - timeRangeSize);
+            var absoluteMax = Math.Min(MaxOaDate, defaultAxisMax + timeRangeSize);
 
             var timeAxis = new DateTimeAxis
             {
@@ -141,8 +161,8 @@ namespace CurrentDataProcessing.ViewModels
                 MajorGridlineColor = OxyColor.FromArgb(30, 0, 0, 0),
                 Minimum = timeAxisMin,
                 Maximum = timeAxisMax,
-                AbsoluteMinimum = defaultAxisMin - timeRangeSize,
-                AbsoluteMaximum = defaultAxisMax + timeRangeSize
+                AbsoluteMinimum = absoluteMin,
+                AbsoluteMaximum = absoluteMax
             };
             timeAxis.AxisChanged += OnAxisChanged;
 
@@ -274,9 +294,24 @@ namespace CurrentDataProcessing.ViewModels
 
         private double ConvertLongTimeToOaDate(double longTime)
         {
+            if (double.IsNaN(longTime) || double.IsInfinity(longTime)) return MinOaDate;
+
             var timeFreq = Math.Max(CurrentDataset.SampleRate, 1);
             var seconds = longTime / timeFreq;
-            var actualTime = CurrentDataset.Time.AddSeconds(seconds);
+
+            DateTime actualTime;
+            try
+            {
+                actualTime = CurrentDataset.Time.AddSeconds(seconds);
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                actualTime = seconds < 0 ? MinOaDateTime : MaxOaDateTime;
+            }
+
+            // OLE 日期只支持 0100-01-01 ~ 9999-12-31，越界时 ToOADate 会抛 OverflowException
+            if (actualTime < MinOaDateTime) actualTime = MinOaDateTime;
+            if (actualTime > MaxOaDateTime) actualTime = MaxOaDateTime;
             return actualTime.ToOADate();
         }
 

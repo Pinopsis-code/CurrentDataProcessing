@@ -8,6 +8,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Windows;
 using System.Windows.Input;
 
 namespace CurrentDataProcessing.ViewModels
@@ -19,6 +20,7 @@ namespace CurrentDataProcessing.ViewModels
         {
             FileLoader = new FileLoadModel();
             SelectFileCommand = new DelegateCommand(SelectFile);
+            FormulaSettingsCommand = new DelegateCommand(OpenFormulaSettings);
             ResetToDefaultCommand = new DelegateCommand(() => MainPlot.ResetToDefault());
             TimeFrequencyPlotCommand = new DelegateCommand(CreateTimeFrequencyPlot);
             FrequencyPlotCommand = new DelegateCommand(CreateFrequencyPlot);
@@ -31,6 +33,7 @@ namespace CurrentDataProcessing.ViewModels
         }
 
         public ICommand SelectFileCommand { get; private set; }
+        public ICommand FormulaSettingsCommand { get; private set; }
         public ICommand ResetToDefaultCommand { get; private set; }
         public ICommand TimeFrequencyPlotCommand { get; private set; }
         public ICommand FrequencyPlotCommand { get; private set; }
@@ -40,6 +43,8 @@ namespace CurrentDataProcessing.ViewModels
         public ICommand AmplitudeDiffStatsPlotCommand { get; private set; }
 
         private FileLoadModel FileLoader { get; }
+
+        private string _currentFilePath;
 
         public MainPlotViewModel MainPlot { get; }
         
@@ -148,6 +153,30 @@ namespace CurrentDataProcessing.ViewModels
             SidePlot.SetFrequencyPlot(samples);
         }
 
+        private void OpenFormulaSettings()
+        {
+            var dialog = new FormulaSettingsWindow(FileLoader.ConversionFormula);
+            var owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+            if (owner != null) dialog.Owner = owner;
+
+            if (dialog.ShowDialog() != true) return;
+
+            FileLoader.ConversionFormula = dialog.Result;
+            try
+            {
+                dialog.Result.Save();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"公式设置保存失败：{ex.Message}", "警告", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+
+            if (!string.IsNullOrEmpty(_currentFilePath))
+            {
+                LoadFile(_currentFilePath);
+            }
+        }
+
         private void SelectFile()
         {
             var openFileDialog = new OpenFileDialog
@@ -159,7 +188,24 @@ namespace CurrentDataProcessing.ViewModels
 
             var result = openFileDialog.ShowDialog();
             if (result != true) return;
-            FileLoader.LoadFile(openFileDialog.FileName);
+
+            LoadFile(openFileDialog.FileName);
+        }
+
+        private void LoadFile(string filePath)
+        {
+            try
+            {
+                FileLoader.LoadFile(filePath);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"文件加载失败：{ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            _currentFilePath = filePath;
+
             if (FileLoader.CurrentDataset.SampleCount > 0)
             {
                 MainPlot.SetDefaultRange();
@@ -172,15 +218,38 @@ namespace CurrentDataProcessing.ViewModels
             var dataset = FileLoader.CurrentDataset;
             SampleRate = dataset.SampleRate;
             FileDataLength = dataset.SampleCount;
-            FileRecordDuration = FileDataLength / SampleRate;
+            // 丢帧时时间轴跨度大于样本数/采样率，记录时长按时间轴实际跨度计算
+            var timeSpan = dataset.SampleCount > 1
+                ? dataset.Timeline[dataset.SampleCount - 1] - dataset.Timeline[0] + 1
+                : dataset.SampleCount;
+            FileRecordDuration = (int)(timeSpan / Math.Max(dataset.SampleRate, 1));
             FileRecordTime = dataset.Time;
             FileRecordEndTime = FileRecordTime.AddSeconds(FileRecordDuration);
 
             var current = dataset.GetChannel(CurrentChannelType.CurrentA);
             var threshold = (dataset.MaxCurrent - dataset.MinCurrent) * 0.2;
             var average = (dataset.MaxCurrent + dataset.MinCurrent) / 2;
-            var lowLevelCurrentCount = current.Count(value => value < average + threshold && value > average - threshold);
-            Continuity = 1 - (float)lowLevelCurrentCount / dataset.SampleCount;
+            var highLevelCurrentCount = 0;
+            var startFlag = false;
+            var startSampleCount = 0;
+            var endSampleCount = 0;
+            foreach (var value in current)
+            {
+                if (value > average + threshold || value < average - threshold)
+                {
+                    highLevelCurrentCount++;
+                    startFlag = true;
+                    endSampleCount = 0;
+                }
+                else
+                {
+                    if (startFlag == false) startSampleCount++;
+                    endSampleCount++;
+                }
+            }
+
+            var effectiveSampleCount = dataset.SampleCount - startSampleCount - endSampleCount;
+            Continuity = effectiveSampleCount > 0 ? (float)highLevelCurrentCount / effectiveSampleCount : 0f;
         }
 
 
