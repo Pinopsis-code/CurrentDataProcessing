@@ -1,14 +1,24 @@
+using System;
+using CurrentDataProcessing.Models;
+using NWaves.Signals;
+
 namespace CurrentDataProcessing.ViewModels.Analysis
 {
-    public class SingleFrequencyTimeDomainRateViewModel : ViewModelBase
+    public sealed class SingleFrequencyTimeDomainRateViewModel : DatasetAnalysisViewModel
     {
-        private readonly CurrentDataProcessingViewModel _root;
-        public CurrentDataProcessingViewModel Root => _root;
-        public string DisplayName => "5.单频时域变化率分析";
-
-        public SingleFrequencyTimeDomainRateViewModel(CurrentDataProcessingViewModel root)
+        public SingleFrequencyTimeDomainRateViewModel(CurrentDataset dataset)
+            : base(dataset)
         {
-            _root = root;
+        }
+
+        public override string DisplayName => "5.单频时域变化率分析";
+        protected override string PlotTitle => "相邻幅频差值图";
+        public override bool ShowsAnalysisFrequency => true;
+        public override bool ShowsSignalPeriod => true;
+
+        protected override void CreateAnalysisPlot(DiscreteSignal signal, DateTime startTime)
+        {
+            AnalysisPlot.SetAdjacentAmplitudeDiffPlot(signal, startTime);
         }
     }
 }

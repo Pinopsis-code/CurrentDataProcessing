@@ -4,37 +4,45 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:CurrentDataProcessing.ViewModels"
-        xmlns:vmHome="clr-namespace:CurrentDataProcessing.ViewModels.Home"
-        xmlns:vmAnalysis="clr-namespace:CurrentDataProcessing.ViewModels.Analysis"
-        xmlns:vmSettings="clr-namespace:CurrentDataProcessing.ViewModels.Settings"
-        xmlns:test="clr-namespace:CurrentDataProcessing.Views.Test"
         xmlns:home="clr-namespace:CurrentDataProcessing.Views.Home"
         xmlns:settings="clr-namespace:CurrentDataProcessing.Views.Settings"
         xmlns:analysis="clr-namespace:CurrentDataProcessing.Views.Analysis"
+        xmlns:views="clr-namespace:CurrentDataProcessing.Views"
         mc:Ignorable="d"
-        d:DataContext="{d:DesignInstance Type=vm:CurrentDataProcessingViewModel}"
+        d:DataContext="{d:DesignInstance Type=vm:MainWindowViewModel}"
         Title="MCSEM 数据分析工具" Height="900" Width="1500"
         WindowStyle="SingleBorderWindow">
-    <Window.DataContext>
-        <vm:CurrentDataProcessingViewModel />
-    </Window.DataContext>
-    <!-- 一级菜单 -->
-    <TabControl>
-        <!-- 一级菜单：主页面 -->
-        <TabItem Header="主页面" DataContext="{Binding HomeTab}">
-            <home:HomeTabContent />
-        </TabItem>
-        <!-- 一级菜单：测试（保留原样，待后续删除） -->
-        <TabItem Header="测试">
-            <test:TestTabContent />
-        </TabItem>
-        <!-- 一级菜单：频率分析 -->
-        <TabItem Header="频率分析" DataContext="{Binding AnalysisTab}">
-            <analysis:AnalysisTabContent />
-        </TabItem>
-        <!-- 一级菜单：设置 -->
-        <TabItem Header="设置" DataContext="{Binding SettingsTab}">
-            <settings:SettingsTabContent />
-        </TabItem>
-    </TabControl>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid x:Name="WindowContentHost" Grid.Row="0">
+            <TabControl x:Name="MainTabControl"
+                        SelectedIndex="0"
+                        SelectionChanged="MainTabControl_SelectionChanged">
+                <!-- 一级菜单：主页面 -->
+                <TabItem Header="主页面" DataContext="{Binding HomeTab}">
+                    <home:HomeTabContent />
+                </TabItem>
+                <!-- 一级菜单：频率分析 -->
+                <TabItem Header="频率分析" DataContext="{Binding AnalysisTab}">
+                    <analysis:AnalysisTabContent />
+                </TabItem>
+                <!-- 一级菜单：设置 -->
+                <TabItem Header="设置" DataContext="{Binding SettingsTab}">
+                    <settings:SettingsTabContent />
+                </TabItem>
+            </TabControl>
+            <Image x:Name="WindowSnapshot"
+                   HorizontalAlignment="Left"
+                   VerticalAlignment="Top"
+                   Stretch="None"
+                   IsHitTestVisible="False"
+                   Visibility="Collapsed" />
+        </Grid>
+
+        <views:BottomInfoBar Grid.Row="1" Text="{Binding HomeTab.DataInfo.StatusMessage}" />
+    </Grid>
 </Window>

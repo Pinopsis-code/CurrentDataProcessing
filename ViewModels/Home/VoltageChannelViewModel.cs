@@ -1,14 +1,12 @@
+using CurrentDataProcessing.Models;
+
 namespace CurrentDataProcessing.ViewModels.Home
 {
-    public class VoltageChannelViewModel : ViewModelBase
+    public sealed class VoltageChannelViewModel : SignalChannelViewModel
     {
-        private readonly CurrentDataProcessingViewModel _root;
-        public CurrentDataProcessingViewModel Root => _root;
-        public string DisplayName => "电压通道";
-
-        public VoltageChannelViewModel(CurrentDataProcessingViewModel root)
+        public VoltageChannelViewModel(CurrentDataset dataset)
+            : base(dataset, CurrentChannelType.Voltage, "极间电圧", "极间电圧（V）", "V")
         {
-            _root = root;
         }
     }
 }

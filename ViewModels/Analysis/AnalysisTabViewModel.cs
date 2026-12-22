@@ -1,23 +1,22 @@
 using System.Collections.ObjectModel;
+using CurrentDataProcessing.Models;
 
 namespace CurrentDataProcessing.ViewModels.Analysis
 {
     public class AnalysisTabViewModel : ViewModelBase
     {
-        private readonly CurrentDataProcessingViewModel _root;
-
-        public AnalysisTabViewModel(CurrentDataProcessingViewModel root)
+        public AnalysisTabViewModel(CurrentDataset dataset)
         {
-            _root = root;
             SubItems = new ObservableCollection<object>
             {
-                new AmplitudeFrequencyViewModel(root),
-                new TimeDomainAmplitudeFrequencyViewModel(root),
-                new FrequencyStabilityViewModel(root),
-                new SingleFrequencyTimeDomainViewModel(root),
-                new SingleFrequencyTimeDomainRateViewModel(root),
-                new SingleFrequencyTimeDomainStatsViewModel(root),
+                new AmplitudeFrequencyViewModel(dataset),
+                new TimeDomainAmplitudeFrequencyViewModel(dataset),
+                new FrequencyStabilityViewModel(dataset),
+                new SingleFrequencyTimeDomainViewModel(dataset),
+                new SingleFrequencyTimeDomainRateViewModel(dataset),
+                new SingleFrequencyTimeDomainStatsViewModel(dataset),
             };
+            SelectedSubItem = SubItems[0];
         }
 
         public ObservableCollection<object> SubItems { get; }
@@ -26,7 +25,17 @@ namespace CurrentDataProcessing.ViewModels.Analysis
         public object SelectedSubItem
         {
             get => _selectedSubItem;
-            set => SetField(ref _selectedSubItem, value);
+            set
+            {
+                if (!SetField(ref _selectedSubItem, value)) return;
+                RefreshSelectedDataset();
+            }
+        }
+
+        public void RefreshSelectedDataset()
+        {
+            if (SelectedSubItem is DatasetAnalysisViewModel analysisViewModel)
+                analysisViewModel.RefreshDataset();
         }
     }
 }

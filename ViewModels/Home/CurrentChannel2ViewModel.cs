@@ -1,14 +1,12 @@
+using CurrentDataProcessing.Models;
+
 namespace CurrentDataProcessing.ViewModels.Home
 {
-    public class CurrentChannel2ViewModel : ViewModelBase
+    public sealed class CurrentChannel2ViewModel : SignalChannelViewModel
     {
-        private readonly CurrentDataProcessingViewModel _root;
-        public CurrentDataProcessingViewModel Root => _root;
-        public string DisplayName => "2号电流通道";
-
-        public CurrentChannel2ViewModel(CurrentDataProcessingViewModel root)
+        public CurrentChannel2ViewModel(CurrentDataset dataset)
+            : base(dataset, CurrentChannelType.CurrentB, "采样电阻电流", "采样电阻电流（A）", "A")
         {
-            _root = root;
         }
     }
 }

@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.Windows.Threading;
 
 namespace CurrentDataProcessing.Models
 {
@@ -8,29 +10,40 @@ namespace CurrentDataProcessing.Models
     /// </summary>
     public sealed class CurrentDataset
     {
+        public event Action DataChanged;
+
         public CurrentDataset(
             DateTime time,
             int sampleRate)
+            : this(new CurrentDataFileInfo { Time = time, SampleRate = sampleRate })
         {
-            Time = time;
-            SampleRate = sampleRate;
         }
 
         public CurrentDataset(CurrentDataFileInfo fileInfo)
+            : this(fileInfo, 1100000)
+        {
+        }
+
+        internal CurrentDataset(CurrentDataFileInfo fileInfo, int initialCapacity)
         {
             Time = fileInfo.Time;
             SampleRate = fileInfo.SampleRate;
+            _timeline = new List<long>(initialCapacity);
+            _channel1 = new List<float>(initialCapacity);
+            _channel2 = new List<float>(initialCapacity);
+            _channel3 = new List<float>(initialCapacity);
+            _channel4 = new List<float>(initialCapacity);
         }
         
         public DateTime Time { get; set; }
 
         public int SampleRate { get; set; }
         
-        private readonly List<long> _timeline = new List<long>(1100000);
-        private readonly List<float> _channel1 = new List<float>(1100000);
-        private readonly List<float> _channel2 = new List<float>(1100000);
-        private readonly List<float> _channel3 = new List<float>(1100000);
-        private readonly List<float> _channel4 = new List<float>(1100000);
+        private List<long> _timeline;
+        private List<float> _channel1;
+        private List<float> _channel2;
+        private List<float> _channel3;
+        private List<float> _channel4;
         public IReadOnlyList<long> Timeline => _timeline;
         
         public int SampleCount { get; private set; }
@@ -53,6 +66,32 @@ namespace CurrentDataProcessing.Models
             _channel3.Clear();
             _channel4.Clear();
             SampleCount = 0;
+        }
+
+        internal void ReplaceData(CurrentDataset source)
+        {
+            Time = source.Time;
+            SampleRate = source.SampleRate;
+            _timeline = source._timeline;
+            _channel1 = source._channel1;
+            _channel2 = source._channel2;
+            _channel3 = source._channel3;
+            _channel4 = source._channel4;
+            SampleCount = source.SampleCount;
+        }
+
+        public async Task NotifyDataChangedAsync(Dispatcher dispatcher)
+        {
+            if (dispatcher == null)
+                throw new ArgumentNullException(nameof(dispatcher));
+
+            var handlers = DataChanged;
+            if (handlers == null) return;
+
+            foreach (Action handler in handlers.GetInvocationList())
+            {
+                await dispatcher.InvokeAsync(handler, DispatcherPriority.Background).Task;
+            }
         }
 
         public IReadOnlyList<float> GetChannel(CurrentChannelType channel)

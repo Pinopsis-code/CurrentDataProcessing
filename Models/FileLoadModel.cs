@@ -5,6 +5,8 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Windows;
 
 namespace CurrentDataProcessing.Models
 {
@@ -29,28 +31,28 @@ namespace CurrentDataProcessing.Models
 
         // ---- 数据修正参数（Double 类型，可外部读写） ----
 
-        /// <summary>通道1 乘数（默认 1.112）</summary>
-        public double Channel1Multiplier { get; set; } = 1.112;
+        /// <summary>通道1 乘数</summary>
+        public double Channel1Multiplier { get; set; } = 1.0;
 
-        /// <summary>通道1 偏移（默认 -2271）</summary>
-        public double Channel1Offset { get; set; } = -2271.0;
+        /// <summary>通道1 偏移</summary>
+        public double Channel1Offset { get; set; } = 0.0;
 
-        /// <summary>通道2 乘数（默认 2.91545）</summary>
-        public double Channel2Multiplier { get; set; } = 2.91545;
+        /// <summary>通道2 乘数</summary>
+        public double Channel2Multiplier { get; set; } = 1.0;
 
-        /// <summary>通道2 偏移（默认 -5975）</summary>
-        public double Channel2Offset { get; set; } = -5975.0;
+        /// <summary>通道2 偏移</summary>
+        public double Channel2Offset { get; set; } = 0.0;
 
-        /// <summary>通道3 乘数（默认 0.17436）</summary>
-        public double Channel3Multiplier { get; set; } = 0.17436;
+        /// <summary>通道3 乘数</summary>
+        public double Channel3Multiplier { get; set; } = 1.0;
 
-        /// <summary>通道3 偏移（默认 -359.7）</summary>
-        public double Channel3Offset { get; set; } = -359.7;
+        /// <summary>通道3 偏移</summary>
+        public double Channel3Offset { get; set; } = 0.0;
 
-        /// <summary>通道4 乘数（默认 3.0/1023.0）</summary>
-        public double Channel4Multiplier { get; set; } = 3.0 / 1023.0;
+        /// <summary>通道4 乘数</summary>
+        public double Channel4Multiplier { get; set; } = 1.0;
 
-        /// <summary>通道4 偏移（默认 0）</summary>
+        /// <summary>通道4 偏移</summary>
         public double Channel4Offset { get; set; } = 0.0;
 
         public FileLoadModel()
@@ -60,9 +62,9 @@ namespace CurrentDataProcessing.Models
         }
 
         /// <summary>
-        /// 弹出文件选择对话框并加载数据，返回是否成功。
+        /// 弹出文件选择对话框并返回所选路径。
         /// </summary>
-        public bool SelectFile()
+        public string SelectFilePath()
         {
             var dialog = new OpenFileDialog
             {
@@ -71,31 +73,74 @@ namespace CurrentDataProcessing.Models
                 Filter = "txt file (*.txt)|*.txt|All files (*.*)|*.*"
             };
 
-            if (dialog.ShowDialog() != true) return false;
+            if (dialog.ShowDialog() != true) return null;
             _dataFolderPath = Path.GetDirectoryName(dialog.FileName);
-            LastFilePath = dialog.FileName;
-            LoadFile(dialog.FileName);
-            return true;
+            return dialog.FileName;
         }
 
-        public void LoadFile(string filePath)
+        public async Task LoadFileAsync(string filePath)
         {
-            TryReadHeaderInfo(filePath);
-            TryReadData(filePath);
+            var channel1Multiplier = Channel1Multiplier;
+            var channel1Offset = Channel1Offset;
+            var channel2Multiplier = Channel2Multiplier;
+            var channel2Offset = Channel2Offset;
+            var channel3Multiplier = Channel3Multiplier;
+            var channel3Offset = Channel3Offset;
+            var channel4Multiplier = Channel4Multiplier;
+            var channel4Offset = Channel4Offset;
+
+            var loadedDataset = await Task.Run(() => ReadFile(
+                filePath,
+                channel1Multiplier,
+                channel1Offset,
+                channel2Multiplier,
+                channel2Offset,
+                channel3Multiplier,
+                channel3Offset,
+                channel4Multiplier,
+                channel4Offset));
+
+            CurrentDataset.ReplaceData(loadedDataset);
+            LastFilePath = filePath;
+            await CurrentDataset.NotifyDataChangedAsync(Application.Current.Dispatcher);
         }
 
-        /// <summary>
-        /// 使用当前修正参数重新加载最近一次的文件。如果没有已加载的文件则不做任何事。
-        /// </summary>
-        public bool ReloadFile()
+        private static CurrentDataset ReadFile(
+            string filePath,
+            double channel1Multiplier,
+            double channel1Offset,
+            double channel2Multiplier,
+            double channel2Offset,
+            double channel3Multiplier,
+            double channel3Offset,
+            double channel4Multiplier,
+            double channel4Offset)
         {
-            if (string.IsNullOrEmpty(LastFilePath) || !File.Exists(LastFilePath))
-                return false;
-            LoadFile(LastFilePath);
-            return true;
+            var fileLength = new FileInfo(filePath).Length;
+            if (fileLength < 512 || (fileLength - 512) % 21 != 0)
+                throw new InvalidDataException("文件格式无效或数据不完整。");
+
+            var sampleCount = (fileLength - 512) / 21;
+            if (sampleCount > int.MaxValue)
+                throw new InvalidDataException("文件包含的数据点过多，无法加载。");
+
+            var dataset = new CurrentDataset(new CurrentDataFileInfo(), (int)sampleCount);
+            TryReadHeaderInfo(filePath, dataset);
+            TryReadData(
+                filePath,
+                dataset,
+                channel1Multiplier,
+                channel1Offset,
+                channel2Multiplier,
+                channel2Offset,
+                channel3Multiplier,
+                channel3Offset,
+                channel4Multiplier,
+                channel4Offset);
+            return dataset;
         }
 
-        private void TryReadHeaderInfo(string filePath)
+        private static void TryReadHeaderInfo(string filePath, CurrentDataset dataset)
         {
             var headerBuffer = new byte[512];
 
@@ -116,7 +161,7 @@ namespace CurrentDataProcessing.Models
 
                     if (parsed)
                     {
-                        CurrentDataset.Time = parsedTime;
+                        dataset.Time = parsedTime;
                     }
                 }
 
@@ -126,41 +171,62 @@ namespace CurrentDataProcessing.Models
                     var parsed = int.TryParse(sampleMatch.Groups[1].Value, out var sample);
                     if (parsed)
                     {
-                        CurrentDataset.SampleRate = sample;
+                        dataset.SampleRate = sample;
                     }
                 }
             }
         }
 
-        private void TryReadData(string filePath)
+        private static void TryReadData(
+            string filePath,
+            CurrentDataset dataset,
+            double channel1Multiplier,
+            double channel1Offset,
+            double channel2Multiplier,
+            double channel2Offset,
+            double channel3Multiplier,
+            double channel3Offset,
+            double channel4Multiplier,
+            double channel4Offset)
         {
             var headerBuffer = new byte[21000];
-            var dataSampleBuffer = new byte[21];
-            CurrentDataset.ClearSeries();
+            const int sampleSize = 21;
             using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
+                if (fileStream.Length < 512 || (fileStream.Length - 512) % sampleSize != 0)
+                    throw new InvalidDataException("文件格式无效或数据不完整。");
+
                 fileStream.Seek(512, SeekOrigin.Begin);
-                while (fileStream.Position < fileStream.Length)
+                var bufferedBytes = 0;
+                while (true)
                 {
-                    var readCount = fileStream.Read(headerBuffer, 0, headerBuffer.Length);
-                    if (readCount == 0) return;
-                    for (var i = 0; i < readCount; i += 21)
+                    var readCount = fileStream.Read(
+                        headerBuffer,
+                        bufferedBytes,
+                        headerBuffer.Length - bufferedBytes);
+                    if (readCount == 0) break;
+
+                    var availableBytes = bufferedBytes + readCount;
+                    var completeBytes = availableBytes - availableBytes % sampleSize;
+                    for (var i = 0; i < completeBytes; i += sampleSize)
                     {
-                        Array.ConstrainedCopy(headerBuffer, i, dataSampleBuffer, 0, dataSampleBuffer.Length);
-                        long time = dataSampleBuffer[0] * 256 * 256 * 256 + dataSampleBuffer[1] * 256 * 256 +
-                                    dataSampleBuffer[2] * 256 + dataSampleBuffer[3] + 
-                                    CurrentDataset.Time.Millisecond;
-                        int raw1 = dataSampleBuffer[4] * 256 + dataSampleBuffer[5];
-                        int raw2 = dataSampleBuffer[6] * 256 + dataSampleBuffer[7];
-                        int raw3 = dataSampleBuffer[8] * 256 + dataSampleBuffer[9];
-                        int raw4 = dataSampleBuffer[10] * 256 + dataSampleBuffer[11];
-                        float channel1 = (float)(raw1 * Channel1Multiplier + Channel1Offset);
-                        float channel2 = (float)(raw2 * Channel2Multiplier + Channel2Offset);
-                        float channel3 = (float)(raw3 * Channel3Multiplier + Channel3Offset);
-                        float channel4 = (float)(raw4 * Channel4Multiplier + Channel4Offset);
-                        CurrentDataset.AddSample(time,channel1,channel2,channel3,channel4);
-                        
+                        long time = headerBuffer[i] * 256 * 256 * 256 + headerBuffer[i + 1] * 256 * 256 +
+                                    headerBuffer[i + 2] * 256 + headerBuffer[i + 3] +
+                                    dataset.Time.Millisecond;
+                        int raw1 = headerBuffer[i + 4] * 256 + headerBuffer[i + 5];
+                        int raw2 = headerBuffer[i + 6] * 256 + headerBuffer[i + 7];
+                        int raw3 = headerBuffer[i + 8] * 256 + headerBuffer[i + 9];
+                        int raw4 = headerBuffer[i + 10] * 256 + headerBuffer[i + 11];
+                        float channel1 = (float)(raw1 * channel1Multiplier + channel1Offset);
+                        float channel2 = (float)(raw2 * channel2Multiplier + channel2Offset);
+                        float channel3 = (float)(raw3 * channel3Multiplier + channel3Offset);
+                        float channel4 = (float)(raw4 * channel4Multiplier + channel4Offset);
+                        dataset.AddSample(time, channel1, channel2, channel3, channel4);
                     }
+
+                    bufferedBytes = availableBytes - completeBytes;
+                    if (bufferedBytes > 0)
+                        Array.Copy(headerBuffer, completeBytes, headerBuffer, 0, bufferedBytes);
                 }
             }
         }

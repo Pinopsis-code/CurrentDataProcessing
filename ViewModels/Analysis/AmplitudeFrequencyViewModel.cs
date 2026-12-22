@@ -1,14 +1,23 @@
+using System;
+using CurrentDataProcessing.Models;
+using NWaves.Signals;
+
 namespace CurrentDataProcessing.ViewModels.Analysis
 {
-    public class AmplitudeFrequencyViewModel : ViewModelBase
+    public sealed class AmplitudeFrequencyViewModel : DatasetAnalysisViewModel
     {
-        private readonly CurrentDataProcessingViewModel _root;
-        public CurrentDataProcessingViewModel Root => _root;
-        public string DisplayName => "1.幅频分析";
-
-        public AmplitudeFrequencyViewModel(CurrentDataProcessingViewModel root)
+        public AmplitudeFrequencyViewModel(CurrentDataset dataset)
+            : base(dataset)
         {
-            _root = root;
+        }
+
+        public override string DisplayName => "1.幅频分析";
+        protected override string PlotTitle => "幅频图";
+        public override bool ShowsDecimationFactor => true;
+
+        protected override void CreateAnalysisPlot(DiscreteSignal signal, DateTime startTime)
+        {
+            AnalysisPlot.SetFrequencyPlot(signal);
         }
     }
 }

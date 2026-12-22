@@ -1,0 +1,110 @@
+<UserControl x:Class="CurrentDataProcessing.Views.Analysis.AnalysisPlotContent"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:oxy="http://oxyplot.org/wpf"
+             xmlns:local="clr-namespace:CurrentDataProcessing.Views.Home"
+             xmlns:vm="clr-namespace:CurrentDataProcessing.ViewModels.Analysis"
+             xmlns:converters="clr-namespace:CurrentDataProcessing.Converters"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:DatasetAnalysisViewModel}">
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+    </UserControl.Resources>
+
+    <Grid Background="White">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <oxy:PlotView x:Name="MainPlotView" Grid.Row="0" Model="{Binding PlotModel}"
+                      Margin="10,10,10,0" SizeChanged="MainPlotView_SizeChanged" />
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal"
+                    HorizontalAlignment="Right" VerticalAlignment="Top"
+                    Margin="10,14,14,0">
+            <Button Content="↺" ToolTip="恢复图表原始位置"
+                    Command="{Binding ResetPlotViewCommand}"
+                    Width="28" Height="25" Margin="0,0,4,0"
+                    FontSize="14" FontWeight="Bold" />
+            <TextBlock Text="通道" VerticalAlignment="Center" Margin="0,0,5,0" />
+            <ComboBox Width="130" Height="25" Margin="0,0,8,0"
+                      ItemsSource="{Binding Channels}"
+                      DisplayMemberPath="DisplayName"
+                      SelectedValuePath="Channel"
+                      SelectedValue="{Binding SelectedChannel, UpdateSourceTrigger=PropertyChanged}" />
+
+            <Button Content="更新" Command="{Binding UpdateCommand}"
+                    Width="58" Height="25" Margin="0,0,4,0" />
+            <Button Content="导出为…" ToolTip="导出图表"
+                    Width="56" Height="25" FontSize="11"
+                    Click="ExportButton_Click">
+                <Button.ContextMenu>
+                    <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                        <MenuItem Header="PNG 透明" Command="{Binding ExportPlotCommand}" CommandParameter="PNG" />
+                        <MenuItem Header="PNG 白色" Command="{Binding ExportPlotCommand}" CommandParameter="PNG-White" />
+                        <Separator />
+                        <MenuItem Header="SVG 透明" Command="{Binding ExportPlotCommand}" CommandParameter="SVG" />
+                        <MenuItem Header="SVG 白色" Command="{Binding ExportPlotCommand}" CommandParameter="SVG-White" />
+                    </ContextMenu>
+                </Button.ContextMenu>
+            </Button>
+        </StackPanel>
+
+        <Border Grid.Row="1" Margin="10,6,10,2" Padding="6"
+                Background="#F5F5F5" BorderBrush="#DDDDDD" BorderThickness="1">
+            <WrapPanel VerticalAlignment="Center">
+                <TextBlock Text="起始点" VerticalAlignment="Center" />
+                <TextBox Width="70" Margin="4,0,12,0"
+                         Text="{Binding StartPointNumber, UpdateSourceTrigger=LostFocus}" />
+                <TextBlock Text="结束点" VerticalAlignment="Center" />
+                <TextBox Width="70" Margin="4,0,12,0"
+                         Text="{Binding EndPointNumber, UpdateSourceTrigger=LostFocus}" />
+                <TextBlock Text="点数" VerticalAlignment="Center" />
+                <TextBox Width="70" Margin="4,0,18,0"
+                         Text="{Binding PointCount, UpdateSourceTrigger=LostFocus}" />
+                <TextBlock Text="起始时间(s)" VerticalAlignment="Center" />
+                <TextBox Width="80" Margin="4,0,12,0"
+                         Text="{Binding StartTimeSeconds, StringFormat={}{0:F3}, UpdateSourceTrigger=LostFocus}" />
+                <TextBlock Text="结束时间(s)" VerticalAlignment="Center" />
+                <TextBox Width="80" Margin="4,0,12,0"
+                         Text="{Binding EndTimeSeconds, StringFormat={}{0:F3}, UpdateSourceTrigger=LostFocus}" />
+                <TextBlock Text="时长(s)" VerticalAlignment="Center" />
+                <TextBox Width="80" Margin="4,0,0,0"
+                         Text="{Binding DurationSeconds, StringFormat={}{0:F3}, UpdateSourceTrigger=LostFocus}" />
+
+                <StackPanel Orientation="Horizontal" Margin="18,0,0,0"
+                            Visibility="{Binding ShowsAnalysisFrequency, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <TextBlock Text="分析频率(Hz)" VerticalAlignment="Center" Margin="0,0,4,0" />
+                    <TextBox Width="58" Margin="0,0,8,0"
+                             Text="{Binding AnalysisFrequencyText, UpdateSourceTrigger=LostFocus}" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal"
+                            Visibility="{Binding ShowsSignalPeriod, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <TextBlock Text="信号周期(s)" VerticalAlignment="Center" Margin="0,0,4,0" />
+                    <TextBox Width="52" Margin="0,0,8,0"
+                             Text="{Binding SignalPeriodText, UpdateSourceTrigger=LostFocus}" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal"
+                            Visibility="{Binding ShowsDecimationFactor, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <TextBlock Text="降采样因数" VerticalAlignment="Center" Margin="0,0,4,0" />
+                    <TextBox Width="42" Margin="0,0,8,0"
+                             ToolTip="正整数；1 表示不降采样"
+                             Text="{Binding DecimateFactor, UpdateSourceTrigger=LostFocus}" />
+                </StackPanel>
+            </WrapPanel>
+        </Border>
+
+        <local:NavigatorOverview x:Name="Navigator"
+                                 Grid.Row="2" Height="60"
+                                 Margin="10,2,10,6"
+                                 NavigatorPlotModel="{Binding NavigatorPlotModel, Mode=OneWay}"
+                                 ViewMinFraction="{Binding NavigatorViewMinFraction, Mode=OneWay}"
+                                 ViewMaxFraction="{Binding NavigatorViewMaxFraction, Mode=OneWay}" />
+    </Grid>
+</UserControl>

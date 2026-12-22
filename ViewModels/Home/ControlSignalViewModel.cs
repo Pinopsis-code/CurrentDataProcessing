@@ -1,14 +1,12 @@
+using CurrentDataProcessing.Models;
+
 namespace CurrentDataProcessing.ViewModels.Home
 {
-    public class ControlSignalViewModel : ViewModelBase
+    public sealed class ControlSignalViewModel : SignalChannelViewModel
     {
-        private readonly CurrentDataProcessingViewModel _root;
-        public CurrentDataProcessingViewModel Root => _root;
-        public string DisplayName => "控制信号";
-
-        public ControlSignalViewModel(CurrentDataProcessingViewModel root)
+        public ControlSignalViewModel(CurrentDataset dataset)
+            : base(dataset, CurrentChannelType.ControlWave, "控制波形", "控制波形", string.Empty)
         {
-            _root = root;
         }
     }
 }

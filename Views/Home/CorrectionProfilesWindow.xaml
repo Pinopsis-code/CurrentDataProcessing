@@ -1,0 +1,101 @@
+<Window x:Class="CurrentDataProcessing.Views.Home.CorrectionProfilesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="修正参数配置" Height="520" Width="820"
+        MinHeight="460" MinWidth="720"
+        WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+    </Window.Resources>
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <DockPanel Grid.Column="0" Margin="0,0,12,0">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                <Button Content="添加" Command="{Binding AddProfileCommand}"
+                        Click="FocusEditedName" Padding="8,4" Margin="0,0,5,0" />
+                <Button Content="删除" Command="{Binding DeleteProfileCommand}"
+                        IsEnabled="{Binding CanDeleteProfile}" Padding="8,4" Margin="0,0,5,0" />
+                <Button Content="重命名" Command="{Binding RenameProfileCommand}"
+                        Click="FocusEditedName" Padding="8,4" />
+            </StackPanel>
+            <ListBox x:Name="ProfileList"
+                     ItemsSource="{Binding Profiles}"
+                     SelectedItem="{Binding SelectedProfile, UpdateSourceTrigger=PropertyChanged}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                 IsReadOnly="{Binding IsNameReadOnly}"
+                                 BorderThickness="0" Background="Transparent"
+                                 Padding="6,8" MinHeight="34"
+                                 LostKeyboardFocus="ProfileName_LostKeyboardFocus"
+                                 PreviewKeyDown="ProfileName_PreviewKeyDown" />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid Margin="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="190" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="乘数" FontWeight="Bold"
+                           Margin="4,4,4,10" />
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="偏移" FontWeight="Bold"
+                           Margin="4,4,4,10" />
+
+                <TextBlock Grid.Row="1" Text="霍尔传感电流 (CurrentA)" VerticalAlignment="Center" Margin="4" />
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding SelectedProfile.Channel1Multiplier, UpdateSourceTrigger=PropertyChanged}" Margin="4" Padding="5" />
+                <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding SelectedProfile.Channel1Offset, UpdateSourceTrigger=PropertyChanged}" Margin="4" Padding="5" />
+
+                <TextBlock Grid.Row="2" Text="采样电阻电流 (CurrentB)" VerticalAlignment="Center" Margin="4" />
+                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding SelectedProfile.Channel2Multiplier, UpdateSourceTrigger=PropertyChanged}" Margin="4" Padding="5" />
+                <TextBox Grid.Row="2" Grid.Column="2" Text="{Binding SelectedProfile.Channel2Offset, UpdateSourceTrigger=PropertyChanged}" Margin="4" Padding="5" />
+
+                <TextBlock Grid.Row="3" Text="极间电压 (Voltage)" VerticalAlignment="Center" Margin="4" />
+                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding SelectedProfile.Channel3Multiplier, UpdateSourceTrigger=PropertyChanged}" Margin="4" Padding="5" />
+                <TextBox Grid.Row="3" Grid.Column="2" Text="{Binding SelectedProfile.Channel3Offset, UpdateSourceTrigger=PropertyChanged}" Margin="4" Padding="5" />
+
+                <TextBlock Grid.Row="4" Text="控制波形 (ControlWave)" VerticalAlignment="Center" Margin="4" />
+                <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding SelectedProfile.Channel4Multiplier, UpdateSourceTrigger=PropertyChanged}" Margin="4" Padding="5" />
+                <TextBox Grid.Row="4" Grid.Column="2" Text="{Binding SelectedProfile.Channel4Offset, UpdateSourceTrigger=PropertyChanged}" Margin="4" Padding="5" />
+            </Grid>
+            <Grid Grid.Row="1" Height="48" Margin="0,8,8,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="76" />
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Content="撤回" Command="{Binding UndoCommand}"
+                        Width="76" Height="30" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                        Margin="0,0,8,0" />
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="18" />
+                        <RowDefinition Height="30" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="已保存"
+                               Visibility="{Binding IsSavedMessageVisible, Converter={StaticResource BoolToVisibilityConverter}}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Button Grid.Row="1" Content="保存" Click="Save_Click" Width="76" Height="30" />
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

@@ -4,16 +4,14 @@ namespace CurrentDataProcessing.ViewModels.Settings
 {
     public class SettingsTabViewModel : ViewModelBase
     {
-        private readonly CurrentDataProcessingViewModel _root;
-
-        public SettingsTabViewModel(CurrentDataProcessingViewModel root)
+        public SettingsTabViewModel()
         {
-            _root = root;
             SubItems = new ObservableCollection<object>
             {
-                new DataSettingsViewModel(root),
-                new AppSettingsViewModel(root),
+                new DataSettingsViewModel(),
+                new AppSettingsViewModel(),
             };
+            SelectedSubItem = SubItems[0];
         }
 
         public ObservableCollection<object> SubItems { get; }

@@ -14,16 +14,16 @@
             <local:DataInfoContent />
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:CurrentChannel1ViewModel}">
-            <local:CurrentChannel1Content />
+            <local:SignalChannelContent />
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:CurrentChannel2ViewModel}">
-            <local:CurrentChannel2Content />
+            <local:SignalChannelContent />
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:VoltageChannelViewModel}">
-            <local:VoltageChannelContent />
+            <local:SignalChannelContent />
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:ControlSignalViewModel}">
-            <local:ControlSignalContent />
+            <local:SignalChannelContent />
         </DataTemplate>
 
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
@@ -47,7 +47,7 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="170" />
+            <ColumnDefinition Width="163" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
@@ -56,7 +56,17 @@
                  ItemsSource="{Binding SubItems}"
                  SelectedItem="{Binding SelectedSubItem}"
                  ItemTemplate="{StaticResource SubMenuItemTemplate}"
-                 Background="#F0F0F0" BorderThickness="0,0,1,0" BorderBrush="#CCC" />
+                 Padding="0"
+                 Background="#F0F0F0" BorderThickness="0,0,1,0" BorderBrush="#CCC">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="{x:Type ListBoxItem}">
+                    <Setter Property="Margin" Value="0" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="BorderThickness" Value="0" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                </Style>
+            </ListBox.ItemContainerStyle>
+        </ListBox>
 
         <!-- 内容区域：WPF 根据 SelectedSubItem 的类型自动匹配 DataTemplate -->
         <ContentControl Grid.Column="1" Content="{Binding SelectedSubItem}" />

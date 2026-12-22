@@ -58,21 +58,33 @@
     <Compile Include="Commands\DelegateCommand.cs" />
     <Compile Include="Converters\BoolToVisibilityConverter.cs" />
     <Compile Include="Converters\DoubleDisplayConverter.cs" />
+    <Compile Include="Converters\EnumEqualsConverter.cs" />
     <Compile Include="MainCurrentDataProcessing.xaml.cs">
       <DependentUpon>MainCurrentDataProcessing.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\StartupWindow.xaml.cs">
+      <DependentUpon>Views\StartupWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\BottomInfoBar.xaml.cs">
+      <DependentUpon>Views\BottomInfoBar.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Utils\NormalUtils.cs" />
+    <Compile Include="Utils\MultiLevelSamplingBuffer.cs" />
+    <Compile Include="Utils\MultiLevelMinMaxBuffer.cs" />
+    <Compile Include="Utils\MultiLevelAverageBuffer.cs" />
     <Compile Include="ViewModels\ViewModelBase.cs" />
-    <Compile Include="ViewModels\CurrentDataProcessingViewModel.cs" />
-    <Compile Include="ViewModels\MainPlotViewModel.cs" />
-    <Compile Include="ViewModels\SidePlotViewModel.cs" />
+    <Compile Include="ViewModels\MainWindowViewModel.cs" />
     <Compile Include="ViewModels\Home\HomeTabViewModel.cs" />
     <Compile Include="ViewModels\Home\DataInfoViewModel.cs" />
+    <Compile Include="ViewModels\Home\CorrectionProfileManagerViewModel.cs" />
+    <Compile Include="ViewModels\Home\SignalChannelViewModel.cs" />
     <Compile Include="ViewModels\Home\CurrentChannel1ViewModel.cs" />
     <Compile Include="ViewModels\Home\CurrentChannel2ViewModel.cs" />
     <Compile Include="ViewModels\Home\VoltageChannelViewModel.cs" />
     <Compile Include="ViewModels\Home\ControlSignalViewModel.cs" />
     <Compile Include="ViewModels\Analysis\AnalysisTabViewModel.cs" />
+    <Compile Include="ViewModels\Analysis\AnalysisPlotViewModel.cs" />
+    <Compile Include="ViewModels\Analysis\DatasetAnalysisViewModel.cs" />
     <Compile Include="ViewModels\Analysis\AmplitudeFrequencyViewModel.cs" />
     <Compile Include="ViewModels\Analysis\TimeDomainAmplitudeFrequencyViewModel.cs" />
     <Compile Include="ViewModels\Analysis\FrequencyStabilityViewModel.cs" />
@@ -86,21 +98,14 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="Views\Test\TestTabContent.xaml">
+    <Page Include="Views\StartupWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Compile Include="Views\Test\TestTabContent.xaml.cs">
-      <DependentUpon>Views\Test\TestTabContent.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\Test\TestSubMenuTemplateSelector.cs" />
-    <Page Include="Views\Test\UnsortedContentView.xaml">
+    <Page Include="Views\BottomInfoBar.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Compile Include="Views\Test\UnsortedContentView.xaml.cs">
-      <DependentUpon>Views\Test\UnsortedContentView.xaml</DependentUpon>
-    </Compile>
     <Page Include="Views\Home\HomeTabContent.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -115,33 +120,19 @@
     <Compile Include="Views\Home\DataInfoContent.xaml.cs">
       <DependentUpon>Views\Home\DataInfoContent.xaml</DependentUpon>
     </Compile>
-    <Page Include="Views\Home\CurrentChannel1Content.xaml">
+    <Page Include="Views\Home\CorrectionProfilesWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Compile Include="Views\Home\CurrentChannel1Content.xaml.cs">
-      <DependentUpon>Views\Home\CurrentChannel1Content.xaml</DependentUpon>
+    <Compile Include="Views\Home\CorrectionProfilesWindow.xaml.cs">
+      <DependentUpon>Views\Home\CorrectionProfilesWindow.xaml</DependentUpon>
     </Compile>
-    <Page Include="Views\Home\CurrentChannel2Content.xaml">
+    <Page Include="Views\Home\SignalChannelContent.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Compile Include="Views\Home\CurrentChannel2Content.xaml.cs">
-      <DependentUpon>Views\Home\CurrentChannel2Content.xaml</DependentUpon>
-    </Compile>
-    <Page Include="Views\Home\VoltageChannelContent.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Compile Include="Views\Home\VoltageChannelContent.xaml.cs">
-      <DependentUpon>Views\Home\VoltageChannelContent.xaml</DependentUpon>
-    </Compile>
-    <Page Include="Views\Home\ControlSignalContent.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
-    <Compile Include="Views\Home\ControlSignalContent.xaml.cs">
-      <DependentUpon>Views\Home\ControlSignalContent.xaml</DependentUpon>
+    <Compile Include="Views\Home\SignalChannelContent.xaml.cs">
+      <DependentUpon>Views\Home\SignalChannelContent.xaml</DependentUpon>
     </Compile>
     <Page Include="Views\Home\NavigatorOverview.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -177,6 +168,13 @@
     </Page>
     <Compile Include="Views\Analysis\AnalysisTabContent.xaml.cs">
       <DependentUpon>Views\Analysis\AnalysisTabContent.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Views\Analysis\AnalysisPlotContent.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="Views\Analysis\AnalysisPlotContent.xaml.cs">
+      <DependentUpon>Views\Analysis\AnalysisPlotContent.xaml</DependentUpon>
     </Compile>
     <Page Include="Views\Analysis\AmplitudeFrequencyContent.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -229,6 +227,10 @@
   <ItemGroup>
     <Compile Include="Models\CurrentDataModels.cs" />
     <Compile Include="Models\FileLoadModel.cs" />
+    <Compile Include="Models\CorrectionProfile.cs" />
+    <Compile Include="Models\CorrectionProfileStore.cs" />
+    <Compile Include="Models\RecentFileStore.cs" />
+    <Compile Include="Models\RecentFileEntry.cs" />
     <Compile Include="Models\PhotoExportModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs">
       <SubType>Code</SubType>

@@ -1,14 +1,24 @@
+using System;
+using CurrentDataProcessing.Models;
+using NWaves.Signals;
+
 namespace CurrentDataProcessing.ViewModels.Analysis
 {
-    public class SingleFrequencyTimeDomainViewModel : ViewModelBase
+    public sealed class SingleFrequencyTimeDomainViewModel : DatasetAnalysisViewModel
     {
-        private readonly CurrentDataProcessingViewModel _root;
-        public CurrentDataProcessingViewModel Root => _root;
-        public string DisplayName => "4.单频时域分析";
-
-        public SingleFrequencyTimeDomainViewModel(CurrentDataProcessingViewModel root)
+        public SingleFrequencyTimeDomainViewModel(CurrentDataset dataset)
+            : base(dataset)
         {
-            _root = root;
+        }
+
+        public override string DisplayName => "4.单频时域分析";
+        protected override string PlotTitle => "幅频漂移图";
+        public override bool ShowsAnalysisFrequency => true;
+        public override bool ShowsSignalPeriod => true;
+
+        protected override void CreateAnalysisPlot(DiscreteSignal signal, DateTime startTime)
+        {
+            AnalysisPlot.SetAmplitudeDriftPlot(signal, startTime);
         }
     }
 }

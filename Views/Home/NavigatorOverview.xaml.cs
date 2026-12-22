@@ -101,8 +101,9 @@ namespace CurrentDataProcessing.Views.Home
             if (w <= 0 || h <= 0) return;
 
             // 拖拽中使用本地状态，否则使用 DP 绑定的值
-            var leftFrac = _dragMode != DragMode.None ? _dragMinFraction : ViewMinFraction;
-            var rightFrac = _dragMode != DragMode.None ? _dragMaxFraction : ViewMaxFraction;
+            var leftFrac = ClampFraction(_dragMode != DragMode.None ? _dragMinFraction : ViewMinFraction);
+            var rightFrac = Math.Max(leftFrac,
+                ClampFraction(_dragMode != DragMode.None ? _dragMaxFraction : ViewMaxFraction));
 
             var left = leftFrac * w;
             var right = rightFrac * w;
@@ -138,6 +139,12 @@ namespace CurrentDataProcessing.Views.Home
                 Canvas.SetLeft(br, left);
                 OverlayCanvas.Children.Add(br);
             }
+        }
+
+        private static double ClampFraction(double fraction)
+        {
+            if (double.IsNaN(fraction)) return 0;
+            return Math.Max(0, Math.Min(1, fraction));
         }
 
         // ==================== 鼠标交互 ====================
